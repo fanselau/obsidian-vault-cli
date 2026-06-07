@@ -74,7 +74,7 @@ export function loadConfig(): VaultConfig {
         username: get("COUCHDB_USER"),
         password: get("COUCHDB_PASSWORD"),
         database: process.env.DB_NAME || fileEnv.DB_NAME || "obsidiannotes",
-        passphrase: get("E2EE_PASSPHRASE"),
+        passphrase: process.env.E2EE_PASSPHRASE || fileEnv.E2EE_PASSPHRASE || "",
     };
 }
 
@@ -215,6 +215,22 @@ export async function createDFM(verbose = false): Promise<DirectFileManipulator>
 
     // ── 7. Wait for ready ───────────────────────────────────────────────────
     await dfm.ready.promise;
+
+    // ── 8. Verify passphrase (when E2EE is enabled) ─────────────────────────
+    // A wrong passphrase silently produces empty results. We attempt a single
+    // decryption to detect mismatches early and report a clear error.
+    if (config.passphrase) {
+        try {
+            for await (const _entry of dfm.liveSyncLocalDB.findEntries("a", "z", { limit: 1 })) {
+                break; // one is enough
+            }
+        } catch (e) {
+            throw new Error(
+                `Passphrase verification failed — the vault is encrypted but the provided E2EE_PASSPHRASE may be wrong. ` +
+                `Original error: ${e instanceof Error ? e.message : String(e)}`
+            );
+        }
+    }
 
     // Restore console after init (oclif needs console for its own output)
     console.log = _origLog;
