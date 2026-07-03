@@ -211,6 +211,10 @@ export async function createDFM(verbose = false): Promise<DirectFileManipulator>
     (dfm.services as any).appLifecycle.askRestart.setHandler(() => {});
     (dfm.services as any).appLifecycle.scheduleRestart.setHandler(() => {});
     (dfm.services as any).appLifecycle.performRestart.setHandler(() => {});
+    (dfm.services.setting as any).loadData = { 
+        setHandler: (handler: any) => { (dfm.services.setting as any).loadData._handler = handler; }, 
+        _handler: () => Promise.resolve({ ...dfm.settings, remoteType: "NO_REPLICATION" }) 
+    };
 
     // ── 5. Pre-wire database service ────────────────────────────────────────
     (dfm.services as any).database._localDatabase = dfm.liveSyncLocalDB;
