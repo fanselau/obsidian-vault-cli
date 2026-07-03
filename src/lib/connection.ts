@@ -216,6 +216,11 @@ export async function createDFM(verbose = false): Promise<DirectFileManipulator>
         _handler: () => Promise.resolve({ ...dfm.settings, remoteType: "NO_REPLICATION" }) 
     };
 
+    (dfm.services.replicator as any).getNewReplicator = () => ({
+        cancel: () => {},
+        start: () => {}
+    });
+    
     // ── 5. Pre-wire database service ────────────────────────────────────────
     (dfm.services as any).database._localDatabase = dfm.liveSyncLocalDB;
 
