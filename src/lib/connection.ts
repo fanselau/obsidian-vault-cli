@@ -177,6 +177,15 @@ export async function createDFM(verbose = false): Promise<DirectFileManipulator>
         config.url, config.database, config.username, config.password
     );
 
+    // ── Case-sensitivity fix ─────────────────────────────────────────────
+    // On case-sensitive filesystems (Linux/macOS), force handleFilenameCaseSensitive=true.
+    // The livesync-commonlib default is false (for Windows/Android compat), which
+    // lowercases all document _ids. This breaks writes on Linux servers where
+    // paths like "Worky/..." must stay uppercase.
+    if (process.platform === 'linux' || process.platform === 'darwin') {
+        vaultSettings.handleFilenameCaseSensitive = true;
+    }
+
     // ── 3. Construct with auto-detected settings ────────────────────────────
     const options: DirectFileManipulatorOptions = {
         url:      config.url,
@@ -197,7 +206,7 @@ export async function createDFM(verbose = false): Promise<DirectFileManipulator>
             console.error(`[livesync] ${msg}`);
         }
     });
-    (dfm.services as any).API.getSystemVaultName.setHandler(() => "livesync-headless");
+    // getSystemVaultName is now concrete in HeadlessAPIService — no setHandler needed
     (dfm.services as any).appLifecycle.isReloadingScheduled.setHandler(() => false);
     (dfm.services as any).appLifecycle.askRestart.setHandler(() => {});
     (dfm.services as any).appLifecycle.scheduleRestart.setHandler(() => {});
@@ -211,6 +220,7 @@ export async function createDFM(verbose = false): Promise<DirectFileManipulator>
         ...DEFAULT_SETTINGS,
         ...dfm.settings,
         usePathObfuscation: vaultSettings.usePathObfuscation,
+        handleFilenameCaseSensitive: vaultSettings.handleFilenameCaseSensitive,
     };
 
     // ── 7. Wait for ready ───────────────────────────────────────────────────

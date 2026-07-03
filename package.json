@@ -43,6 +43,7 @@
     "pouchdb-merge": "^9.0.0",
     "pouchdb-replication": "^9.0.0",
     "pouchdb-utils": "^9.0.0",
+    "svelte": "^5.56.4",
     "transform-pouch": "^2.0.0",
     "tsx": "^4.21.0",
     "typescript": "^5.9.3"
